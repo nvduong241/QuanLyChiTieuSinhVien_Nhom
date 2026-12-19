@@ -4,14 +4,8 @@ using System.Globalization;
 
 namespace QuanLyChiTieuSinhVien
 {
-    /// <summary>
-    /// Phiên bản dùng với Database.cs của nhóm trưởng (SQL Server):
-    /// chỉ gọi Database.GetData(sql) và Database.ExecuteQuery(sql) (1 tham số),
-    /// KHÔNG cần sửa Database.cs. Chuỗi được escape bằng hàm Q() và gắn tiền tố N để lưu tiếng Việt có dấu.
-    /// </summary>
     public static class ViTienDAL
     {
-        // Escape chuỗi để đưa vào câu SQL (chặn lỗi dấu nháy và SQL Injection)
         private static string Q(string s)
         {
             if (s == null) return "";
@@ -30,26 +24,26 @@ namespace QuanLyChiTieuSinhVien
         }
 
         // =====================================================
-        //  PHẦN 1: VÍ TIỀN
+        //  PHẦN 1: VÍ TIỀN (đã khớp cột SoDuHienTai, SoDuBanDau)
         // =====================================================
 
         public static DataTable LayTatCaVi()
         {
-            return Database.GetData("SELECT MaVi, TenVi, LoaiVi, SoDu FROM ViTien ORDER BY MaVi");
+            return Database.GetData("SELECT MaVi, TenVi, LoaiVi, SoDuHienTai AS SoDu FROM ViTien ORDER BY MaVi");
         }
 
         public static DataTable TimVi(string tuKhoa)
         {
             string kw = Q((tuKhoa ?? "").Trim());
-            string sql = "SELECT MaVi, TenVi, LoaiVi, SoDu FROM ViTien " +
+            string sql = "SELECT MaVi, TenVi, LoaiVi, SoDuHienTai AS SoDu FROM ViTien " +
                          "WHERE TenVi LIKE N'%" + kw + "%' OR LoaiVi LIKE N'%" + kw + "%' ORDER BY MaVi";
             return Database.GetData(sql);
         }
 
         public static int ThemVi(string tenVi, string loaiVi, decimal soDu)
         {
-            string sql = "INSERT INTO ViTien (TenVi, LoaiVi, SoDu) VALUES (N'" +
-                         Q(tenVi) + "', N'" + Q(loaiVi) + "', " + So(soDu) + ")";
+            string sql = "INSERT INTO ViTien (TenVi, LoaiVi, SoDuBanDau, SoDuHienTai) VALUES (N'" +
+                         Q(tenVi) + "', N'" + Q(loaiVi) + "', " + So(soDu) + ", " + So(soDu) + ")";
             Database.ExecuteQuery(sql);
             return 1;
         }
@@ -57,7 +51,7 @@ namespace QuanLyChiTieuSinhVien
         public static int SuaVi(int maVi, string tenVi, string loaiVi, decimal soDu)
         {
             string sql = "UPDATE ViTien SET TenVi = N'" + Q(tenVi) + "', LoaiVi = N'" + Q(loaiVi) +
-                         "', SoDu = " + So(soDu) + " WHERE MaVi = " + maVi;
+                         "', SoDuHienTai = " + So(soDu) + " WHERE MaVi = " + maVi;
             Database.ExecuteQuery(sql);
             return 1;
         }
@@ -68,7 +62,6 @@ namespace QuanLyChiTieuSinhVien
             return 1;
         }
 
-        /// <summary>Kiểm tra trùng tên ví. maLoaiTru = -1 khi thêm mới, = MaVi đang sửa khi cập nhật.</summary>
         public static bool TonTaiTenVi(string tenVi, int maLoaiTru)
         {
             return Dem("SELECT COUNT(*) FROM ViTien WHERE TenVi = N'" + Q(tenVi) +

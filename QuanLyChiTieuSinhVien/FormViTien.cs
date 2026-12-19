@@ -494,6 +494,18 @@ namespace QuanLyChiTieuSinhVien
             return true;
         }
 
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            // 
+            // FormViTien
+            // 
+            this.ClientSize = new System.Drawing.Size(1355, 733);
+            this.Name = "FormViTien";
+            this.ResumeLayout(false);
+
+        }
+
         private void ThemDM(object sender, EventArgs e)
         {
             string ten, loai;

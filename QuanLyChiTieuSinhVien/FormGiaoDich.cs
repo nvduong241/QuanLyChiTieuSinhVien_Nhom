@@ -16,6 +16,19 @@ namespace QuanLyChiTieuSinhVien
         public FormGiaoDich()
         {
             InitializeComponent();
+            this.AutoScroll = true; // Nếu màn hình nhỏ sẽ tự hiện thanh cuộn, KHÔNG bao giờ mất nút
+                                    // Nếu bên trái có Panel chứa ô nhập, mở comment dòng dưới và sửa đúng tên:
+                                    // pnlNhapLieu.AutoScroll = true;
+
+            // Khóa bảng giao dịch tự giãn đều 4 phía:
+            dgvGiaoDich.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dgvGiaoDich.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            // Đẩy dòng Tổng Thu / Tổng Chi / Chênh lệch xuống sát đáy bên phải, ngang hàng với 2 nút Xóa / Làm mới
+            lblTongKet.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            lblTongKet.Top = this.ClientSize.Height - lblTongKet.Height - 18;
+            lblTongKet.Left = dgvGiaoDich.Left;
+            lblTongKet.Font = new Font("Segoe UI", 10, FontStyle.Bold);
         }
 
         private void FormGiaoDich_Load(object sender, EventArgs e)
